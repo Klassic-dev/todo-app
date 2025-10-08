@@ -2,31 +2,74 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My To-Do App</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>My To-Do List</title>
+    <style>
+        body { font-family: Arial; background: #f2f2f2; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 8px; max-width: 600px; margin: auto; }
+        .task { padding: 10px; border-bottom: 1px solid #ddd; }
+        .completed { text-decoration: line-through; color: gray; }
+        a, button { text-decoration: none; padding: 6px 10px; margin-left: 5px; border: none; border-radius: 4px; cursor: pointer; }
+        .logout-btn { background: crimson; color: white; float: right; }
+        .done-btn { background: seagreen; color: white; }
+        .undo-btn { background: orange; color: white; }
+        .delete-btn { background: red; color: white; }
+        .edit-btn { background: dodgerblue; color: white; }
+    </style>
 </head>
-
 <body>
     <div class="container">
-        <h1>My To-Do List</h1>
-        <form method="POST">
-            <input type="text" name="content" placeholder="Add a new task..." required>
+        <h2>My To-Do List 
+            <a href="{{ url_for('logout') }}" class="logout-btn">Sign Out</a>
+        </h2>
+
+        <form action="/" method="POST">
+            <input type="text" name="content" placeholder="Add new task..." required>
+            <input type="date" name="due_date">
             <button type="submit">Add</button>
         </form>
-        <ul>
-            {% for task in tasks %}
-                <li>
-                    <span class="{% if task.done %}done{% endif %}">{{ task.content }}</span>
-                    <div>
-                        <a href="{{ url_for('toggle', task_id=task.id) }}">[{{ 'Undo' if task.done else 'Done' }}]</a>
-                        <a href="{{ url_for('delete', task_id=task.id) }}">[Delete]</a>
-                    </div>
-                </li>
-            {% else %}
-                <li>No tasks yet.</li>
-            {% endfor %}
-        </ul>
+
+        <hr>
+<!-- Filter Buttons -->
+<div class="filters">
+    <a href="/?filter=all" class="btn">All</a>
+    <a href="/?filter=pending" class="btn">Pending</a>
+    <a href="/?filter=completed" class="btn">Completed</a>
+</div>
+
+<style>
+.filters {
+    margin-bottom: 15px;
+    text-align: center;
+}
+.filters .btn {
+    padding: 6px 12px;
+    margin: 3px;
+    background: #3498db;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.filters .btn:hover {
+    background: #2980b9;
+}
+</style>
+
+        {% for task in tasks %}
+            <div class="task {% if task.completed %}completed{% endif %}">
+                {{ task.content }} 
+                {% if task.due_date %}<small>(Due: {{ task.due_date.strftime('%Y-%m-%d') }})</small>{% endif %}
+                <div style="float:right;">
+                    <a href="{{ url_for('complete', id=task.id) }}" 
+                       class="{% if task.completed %}undo-btn{% else %}done-btn{% endif %}">
+                       {% if task.completed %}Undo{% else %}Done{% endif %}
+                    </a>
+                    <a href="{{ url_for('edit', id=task.id) }}" class="edit-btn">Edit</a>
+                    <a href="{{ url_for('delete', id=task.id) }}" class="delete-btn">Delete</a>
+                </div>
+            </div>
+        {% else %}
+            <p>No tasks yet — add one above!</p>
+        {% endfor %}
     </div>
 </body>
 </html>
